@@ -47,43 +47,52 @@ dialog img{width:56px;height:56px}dialog h2{margin:12px 0 4px;font-size:24px}dia
 .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}.btn:disabled{opacity:.5;cursor:default;transform:none}
 @keyframes in{from{opacity:0;transform:translateY(12px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+body{min-height:100vh;display:flex;flex-direction:column}
+header,main,footer{max-width:none;margin:0;width:100%;padding-left:max(20px,(100% - 1100px)/2);padding-right:max(20px,(100% - 1100px)/2)}
+header{position:sticky;top:0;z-index:5;background:var(--card);border-bottom:1px solid var(--line)}main{flex:1}
+nav a[aria-current]{color:var(--accent)}
+.split{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:40px;align-items:center;padding:56px 0}
+.split h1{margin-top:0}.big{padding:13px 22px;margin-top:4px}.demo{padding:28px}.demo b{display:block;margin:4px 0 12px}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start;margin-top:20px}.work .opts{margin:0;grid-template-columns:1fr}
+@media(max-width:760px){.work{grid-template-columns:1fr}header{position:static}nav{width:100%;order:3}}
+footer{background:var(--card)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;margin-bottom:24px}.cols div>*{display:block;margin-bottom:8px}
 </style>
 </head>
 <body>
 <header>
   <span class="logo"><img src="/favicon.svg" alt="">MakeCompress</span>
-  <nav aria-label="Main"><a href="#app">Compress</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+  <nav aria-label="Main"><a href="#home">Home</a><a href="#compress">Compress</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
   <div id="user">
     <select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
     <button class="btn" id="in" hidden>Sign in with Google</button><span id="who" hidden></span><button class="btn" id="out" hidden>Sign out</button>
   </div>
 </header>
 <main>
-  <div class="hero">
-  <h1>Small files. <span>Make room.</span></h1>
-  <p>Shrink images and files so they are easier to send and share. Compression happens on your device, and your files are never uploaded.</p>
-  </div>
-  <div id="app">
-  <label id="drop"><input type="file" id="file" multiple><span class="btn">Choose files</span><br>or drop them here<small>Images are re-compressed. Other files are zipped.</small></label>
-  <section class="card opts" aria-label="Settings">
+<section data-page="home">
+  <div class="split"><div><h1>Small files. <span>Make room.</span></h1><p>Shrink images and files so they are easier to send and share, without uploading them anywhere.</p><a class="btn big" href="#compress">Start compressing</a> <a class="btn big ghost" href="#how">How it works</a></div>
+  <div class="card demo" aria-hidden="true"><small>Example</small><b>holiday-photo.jpg</b><div class="bar"><i style="width:100%"></i></div><small>Before</small><div class="bar"><i style="width:28%"></i></div><small>After</small></div></div>
+  <div class="grid"><div class="card"><h3>Private</h3><p>Your files stay on your device while they are compressed.</p></div><div class="card"><h3>Your choice</h3><p>Set image quality, format and size to suit the job.</p></div><div class="card"><h3>Many at once</h3><p>Add several files and download them together as a ZIP.</p></div></div>
+</section>
+<section data-page="compress" hidden><h2>Compress files</h2><div class="work"><div><label id="drop"><input type="file" id="file" multiple><span class="btn">Choose files</span><br>or drop them here<small>Images are re-compressed. Other files are zipped.</small></label>
+  <p id="status" role="status"></p>
+  <ul id="list"></ul>
+  <button class="btn" id="all" hidden>Download all as ZIP</button></div><aside><section class="card opts" aria-label="Settings">
     <label>Image quality<select id="quality"><option value="0.9">High</option><option value="0.75" selected>Balanced</option><option value="0.5">Smallest</option></select></label>
     <label>Image format<select id="format"><option value="auto">Automatic</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
     <label>Longest side<select id="max"><option value="0">Original size</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option></select></label>
   </section>
-  <p id="status" role="status"></p>
-  <ul id="list"></ul>
-  <button class="btn" id="all" hidden>Download all as ZIP</button>
-</div>
-  <h2>Why MakeCompress</h2>
-  <div class="grid"><div class="card"><h3>Private</h3><p>Your files stay on your device while they are compressed.</p></div><div class="card"><h3>Your choice</h3><p>Set image quality, format and size to suit the job.</p></div><div class="card"><h3>Many at once</h3><p>Add several files and download them together as a ZIP.</p></div></div>
-  <h2 id="how">How it works</h2>
-  <div class="grid"><div class="card"><h3>1. Add files</h3><p>Choose them or drop them on the page.</p></div><div class="card"><h3>2. Adjust</h3><p>Pick the settings. Results update on their own.</p></div><div class="card"><h3>3. Download</h3><p>Save each file, or all of them as one ZIP.</p></div></div>
-  <h2 id="faq">Questions</h2>
-  <details class="card"><summary>Are my files uploaded?</summary><p>No. Compression runs in your browser.</p></details><details class="card"><summary>Which files shrink most?</summary><p>Large JPG, PNG and WebP photos, and plain text files. PDFs and videos are already compressed, so they change little.</p></details><details class="card"><summary>Do I need to sign in?</summary><p>No. Signing in with Google remembers your settings for your account on this device.</p></details>
+  </aside></div></section>
+<section data-page="how" hidden><h2>How it works</h2><div class="grid"><div class="card"><h3>1. Add files</h3><p>Choose them or drop them on the Compress page.</p></div><div class="card"><h3>2. Adjust</h3><p>Pick the settings. Results update on their own.</p></div><div class="card"><h3>3. Download</h3><p>Save each file, or all of them as one ZIP.</p></div></div></section>
+<section data-page="faq" hidden><h2>Questions</h2><details class="card"><summary>Are my files uploaded?</summary><p>No. Compression runs in your browser.</p></details><details class="card"><summary>Which files shrink most?</summary><p>Large JPG, PNG and WebP photos, and plain text files. PDFs and videos are already compressed, so they change little.</p></details><details class="card"><summary>Do I need to sign in?</summary><p>No. Signing in with Google remembers your settings for your account on this device.</p></details></section>
+<section data-page="privacy" hidden><h2>Privacy</h2><div class="grid"><div class="card"><h3>Your files</h3><p>They are processed in your browser and are not uploaded.</p></div><div class="card"><h3>Sign-in</h3><p>Optional, and handled by Google Firebase, which receives your account details.</p></div><div class="card"><h3>On your device</h3><p>Theme and compression settings are saved in this browser.</p></div><div class="card"><h3>Outside services</h3><p>Fonts and code libraries load from Google and jsDelivr.</p></div></div></section>
 </main>
 <footer>
-  <p><a href="https://makeqr.web.app">MakeQR</a><a href="https://maketransfer.web.app">MakeTransfer</a><a href="https://makeai.web.app">MakeAI</a><a href="https://makeconvert.web.app">MakeConvert</a></p>
-  <p><a href="https://maketools.web.app">More Make tools</a><a href="https://maketools.web.app/founder">About the founder</a></p>
+  <div class="cols">
+    <div><b>MakeCompress</b><small>Part of the Make family.</small></div>
+    <div><b>Site</b><a href="#compress">Compress</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#privacy">Privacy</a></div>
+    <div><b>Make family</b><a href="https://makeqr.web.app">MakeQR</a><a href="https://maketransfer.web.app">MakeTransfer</a><a href="https://makeai.web.app">MakeAI</a><a href="https://makeconvert.web.app">MakeConvert</a></div>
+    <div><b>Make</b><a href="https://maketools.web.app">More Make tools</a><a href="https://maketools.web.app/founder">About the founder</a></div>
+  </div>
   <small>© 2026 Make</small>
 </footer>
 <dialog id="gate" aria-labelledby="gt">
@@ -159,7 +168,11 @@ async function compress(){
   }
   $('status').textContent=files.length?'Done':'';$('all').hidden=results.length<2;
 }
-function add(list){if(list.length){files=[...list];compress()}}
+function add(list){if(list.length){files=[...list];location.hash='compress';compress()}}
+function route(){const pages=[...document.querySelectorAll('[data-page]')],want=location.hash.slice(1),now=pages.some(s=>s.dataset.page===want)?want:'home';
+  pages.forEach(s=>s.hidden=s.dataset.page!==now);
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+now?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));scrollTo(0,0)}
+addEventListener('hashchange',route);route();
 $('file').onchange=e=>{add(e.target.files);e.target.value=''};
 for(const t of['dragover','dragleave','drop'])addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t==='dragover');if(t==='drop')add(e.dataTransfer.files)});
 $('all').onclick=async()=>{
