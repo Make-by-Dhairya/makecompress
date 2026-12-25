@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MakeCompress</title>
+<meta name="description" content="Make files smaller, right in your browser.">
+<meta name="theme-color" content="#4f46e5">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>try{var c=localStorage.getItem('make_theme');if(c==='dark'||(c!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f8fafc;--card:#fff;--line:#e2e8f0;--text:#0f172a;--muted:#64748b;--accent:#4f46e5;--soft:#eef2ff;--grad:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#db2777)}
+.dark{--page:#020617;--card:#0f172a;--line:#1e293b;--text:#f1f5f9;--muted:#94a3b8;--accent:#a5b4fc;--soft:#1e1b4b;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--page);color:var(--text);font:500 15px/1.5 'Plus Jakarta Sans',system-ui,sans-serif}
+html{scroll-behavior:smooth}header,main,footer{max-width:1100px;margin:auto;padding:16px}
+nav{display:flex;gap:16px}nav a,footer a{color:var(--muted);font-weight:600;text-decoration:none}nav a:hover,footer a:hover{color:var(--accent)}
+.hero{text-align:center;max-width:720px;margin:0 auto}#app{max-width:720px;margin:auto}
+h2{font-size:clamp(24px,5vw,32px);letter-spacing:-.02em;margin:64px 0 0;scroll-margin-top:16px}h3{margin:0 0 4px;font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:0 16px}.grid p,details p{margin:0}
+summary{cursor:pointer;font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:64px;padding-top:32px;padding-bottom:32px}footer p{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.02em}.logo img{width:36px;height:36px}
+h1{font-size:clamp(32px,8vw,52px);line-height:1.1;letter-spacing:-.03em;margin:32px 0 8px}
+p{margin:0 0 20px;color:var(--muted)}
+#drop{display:block;text-align:center;padding:48px 16px;border:2px dashed var(--accent);border-radius:16px;background:var(--soft);cursor:pointer}
+#drop.over{border-style:solid}#drop:focus-within{outline:2px solid #6366f1;outline-offset:2px}
+#file{position:absolute;opacity:0;width:1px;height:1px}
+.btn{display:inline-block;padding:9px 16px;border:0;border-radius:12px;background:var(--accent);color:#fff;font:600 14px 'Plus Jakarta Sans',sans-serif;text-decoration:none;cursor:pointer}
+.dark .btn{color:#020617}#drop .btn{background:var(--grad);color:#fff;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{font-weight:600;font-size:13px}select{width:100%;margin-top:4px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:0 8px;font:inherit}
+header select{width:auto;margin:0}
+li{list-style:none;display:flex;gap:12px;align-items:center;flex-wrap:wrap}ul{padding:0}
+li div{flex:1;min-width:180px;overflow-wrap:anywhere}small{display:block;color:var(--muted)}
+.bar{height:6px;border-radius:9px;background:var(--line);margin-top:6px}.bar i{display:block;height:100%;border-radius:9px;background:var(--grad)}
+#user{display:flex;flex-wrap:wrap;gap:8px;align-items:center}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+  <span class="logo"><img src="/favicon.svg" alt="">MakeCompress</span>
+  <nav aria-label="Main"><a href="#app">Compress</a><a href="#how">How it works</a><a href="#faq">FAQ</a></nav>
+  <div id="user">
+    <select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select>
+    <button class="btn" id="in" hidden>Sign in with Google</button><span id="who" hidden></span><button class="btn" id="out" hidden>Sign out</button>
+  </div>
+</header>
+<main>
+  <div class="hero">
+  <h1>Small files. Make room.</h1>
+  <p>Shrink images and files so they are easier to send and share. Compression happens on your device, and your files are never uploaded.</p>
+  </div>
+  <div id="app">
+  <label id="drop"><input type="file" id="file" multiple><span class="btn">Choose files</span><br>or drop them here<small>Images are re-compressed. Other files are zipped.</small></label>
+  <section class="card opts" aria-label="Settings">
+    <label>Image quality<select id="quality"><option value="0.9">High</option><option value="0.75" selected>Balanced</option><option value="0.5">Smallest</option></select></label>
+    <label>Image format<select id="format"><option value="auto">Automatic</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
+    <label>Longest side<select id="max"><option value="0">Original size</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option></select></label>
+  </section>
+  <p id="status" role="status"></p>
+  <ul id="list"></ul>
+  <button class="btn" id="all" hidden>Download all as ZIP</button>
+</div>
+  <h2>Why MakeCompress</h2>
+  <div class="grid"><div class="card"><h3>Private</h3><p>Your files stay on your device while they are compressed.</p></div><div class="card"><h3>Your choice</h3><p>Set image quality, format and size to suit the job.</p></div><div class="card"><h3>Many at once</h3><p>Add several files and download them together as a ZIP.</p></div></div>
+  <h2 id="how">How it works</h2>
+  <div class="grid"><div class="card"><h3>1. Add files</h3><p>Choose them or drop them on the page.</p></div><div class="card"><h3>2. Adjust</h3><p>Pick the settings. Results update on their own.</p></div><div class="card"><h3>3. Download</h3><p>Save each file, or all of them as one ZIP.</p></div></div>
+  <h2 id="faq">Questions</h2>
+  <details class="card"><summary>Are my files uploaded?</summary><p>No. Compression runs in your browser.</p></details><details class="card"><summary>Which files shrink most?</summary><p>Large JPG, PNG and WebP photos, and plain text files. PDFs and videos are already compressed, so they change little.</p></details><details class="card"><summary>Do I need to sign in?</summary><p>No. Signing in with Google remembers your settings for your account on this device.</p></details>
+</main>
+<footer>
+  <p><a href="https://makeqr.web.app">MakeQR</a><a href="https://maketransfer.web.app">MakeTransfer</a><a href="https://makeai.web.app">MakeAI</a><a href="https://makeconvert.web.app">MakeConvert</a></p>
+  <p><a href="https://maketools.web.app">More Make tools</a><a href="https://maketools.web.app/founder">About the founder</a></p>
+  <small>© 2026 Make</small>
+</footer>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let files=[],results=[],run=0,user=null;
+
+const mq=matchMedia('(prefers-color-scheme: dark)');
+function theme(){const c=$('theme').value,d=c==='dark'||(c==='system'&&mq.matches);document.documentElement.classList.toggle('dark',d);document.querySelector('meta[name=theme-color]').content=d?'#0b1020':'#4f46e5'}
+$('theme').value=store.get('make_theme')||'system';theme();mq.addEventListener('change',theme);
+$('theme').onchange=()=>{store.set('make_theme',$('theme').value);theme()};
+
+// Settings are remembered per signed-in account, on this device
+const key=()=>'makecompress_settings'+(user?':'+user.uid:'');
+function load(){try{const s=JSON.parse(store.get(key()));if(s)for(const k of['quality','format','max'])$(k).value=s[k]}catch(e){}}
+for(const k of['quality','format','max'])$(k).onchange=()=>{store.set(key(),JSON.stringify({quality:$('quality').value,format:$('format').value,max:$('max').value}));compress()};
+load();
+
+const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+
+async function zipped(f){
+  const data=new Uint8Array(await f.arrayBuffer());
+  const out=fflate.zipSync({[f.name]:data},{level:9});
+  return out.length<f.size?{name:f.name+'.zip',blob:new Blob([out])}:{name:f.name,blob:f,kept:true};
+}
+async function image(f){
+  const head=new TextDecoder('latin1').decode(await f.slice(0,4096).arrayBuffer());
+  if(/ANIM|acTL/.test(head))return zipped(f); // keep animations intact
+  const bmp=await createImageBitmap(f);
+  const max=+$('max').value,scale=max?Math.min(1,max/Math.max(bmp.width,bmp.height)):1;
+  const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*scale)||1;cv.height=Math.round(bmp.height*scale)||1;
+  let type=$('format').value;if(type==='auto')type=f.type==='image/jpeg'?'image/jpeg':'image/webp';
+  const x=cv.getContext('2d');
+  if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)}
+  x.drawImage(bmp,0,0,cv.width,cv.height);bmp.close();
+  const blob=await new Promise(r=>cv.toBlob(r,type,+$('quality').value));
+  if(!blob||blob.type!==type||blob.size>=f.size)return{name:f.name,blob:f,kept:true};
+  return{name:f.name.replace(/\.[^.]+$/,'')+(type==='image/jpeg'?'.jpg':'.webp'),blob};
+}
+async function compress(){
+  const id=++run;results=[];$('all').hidden=true;
+  $('list').querySelectorAll('a').forEach(a=>URL.revokeObjectURL(a.href));$('list').textContent='';
+  for(const [i,f] of files.entries()){
+    $('status').textContent=`Compressing ${i+1} of ${files.length}…`;
+    await new Promise(r=>setTimeout(r,20));
+    const li=document.createElement('li');li.className='card';
+    const info=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');info.append(b,s);li.append(info);
+    try{
+      const r=/^image\/(jpeg|png|webp)$/.test(f.type)?await image(f):await zipped(f);
+      if(id!==run)return;
+      results.push(r);
+      const saved=Math.max(0,Math.round((1-r.blob.size/f.size)*100))||0;
+      b.textContent=r.name;
+      s.textContent=r.kept?`${size(f.size)}. Couldn’t shrink it with these settings, so this is your original.`:`${size(f.size)} to ${size(r.blob.size)}, ${saved}% smaller`;
+      const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<i style="width:${100-saved}%"></i>`;info.append(bar);
+      const a=document.createElement('a');a.className='btn';a.textContent='Download';a.href=URL.createObjectURL(r.blob);a.download=r.name;li.append(a);
+    }catch(e){
+      if(id!==run)return;
+      b.textContent=f.name;s.textContent='Couldn’t read this file. It may be damaged or too large for this device.';
+    }
+    $('list').append(li);
+  }
+  $('status').textContent=files.length?'Done':'';$('all').hidden=results.length<2;
+}
+function add(list){if(list.length){files=[...list];compress()}}
+$('file').onchange=e=>{add(e.target.files);e.target.value=''};
+for(const t of['dragover','dragleave','drop'])addEventListener(t,e=>{e.preventDefault();$('drop').classList.toggle('over',t==='dragover');if(t==='drop')add(e.dataTransfer.files)});
+$('all').onclick=async()=>{
+  const z={};
+  for(const r of results){let n=r.name,i=1;while(z[n])n=i++ +'-'+r.name;z[n]=new Uint8Array(await r.blob.arrayBuffer())}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([fflate.zipSync(z,{level:0})]));a.download='makecompress.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+};
+
+// Google sign-in (Firebase): personalisation only
+function show(){$('in').hidden=!!user;$('who').hidden=$('out').hidden=!user;$('who').textContent=user?user.displayName||user.email:''}
+// Firebase Hosting serves the project's web config at this address
+fetch('/__/firebase/init.json').then(r=>{if(!r.ok)throw new Error('No Firebase web config');return r.json()}).then(config=>{
+  firebase.initializeApp(config);
+  const auth=firebase.auth();
+  auth.onAuthStateChanged(u=>{const changed=(u&&u.uid)!==(user&&user.uid);user=u;show();if(changed){load();compress()}});
+  $('in').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{
+    if(e.code!=='auth/popup-closed-by-user')$('status').textContent='Sign-in didn’t work ('+e.code+').';
+  });
+  $('out').onclick=()=>auth.signOut();
+  show();
+}).catch(e=>console.warn('Sign-in is off:',e.message));
+</script>
+</body>
+</html>
