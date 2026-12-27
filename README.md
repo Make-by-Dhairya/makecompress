@@ -16,5 +16,7 @@ Firebase project: makebytechd. Hosting site: makecompress.
     firebase serve --only hosting
 
 ## Good to know
-- JPG, PNG and WebP are re-encoded (this removes photo metadata). Everything else is zipped.
-- PDFs, videos and Office files are already compressed, so expect small savings.
+- Photos (JPG, PNG, WebP, HEIC) are re-encoded, or have metadata removed if that doesn't help. PDFs have their JPG pictures re-compressed and document details removed; signed and password-protected PDFs are left unchanged. Other files are zipped as is, metadata included.
+- Target size is best effort: images are resized if needed, PDFs may stay over the limit.
+- Libraries are bundled in `public/vendor/` (fflate MIT, pdf-lib MIT, libheif LGPL-3.0, WebP encoder Apache-2.0). No build step.
+- Installable and works offline after the first visit (`sw.js`). Change the cache name there if you rename or remove files.

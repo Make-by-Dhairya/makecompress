@@ -6,6 +6,8 @@
 <meta name="description" content="Make files smaller, right in your browser.">
 <meta name="theme-color" content="#4f46e5">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest">
 <script>try{var c=localStorage.getItem('make_theme');if(c==='dark'||(c!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}</script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -56,6 +58,11 @@ nav a[aria-current]{color:var(--accent)}
 .work{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:24px;align-items:start;margin-top:20px}.work .opts{margin:0;grid-template-columns:1fr}
 @media(max-width:760px){.work{grid-template-columns:1fr}header{position:static}nav{width:100%;order:3}}
 footer{background:var(--card)}.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:24px;margin-bottom:24px}.cols div>*{display:block;margin-bottom:8px}
+select+input,#custom{width:100%;margin-top:6px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);padding:0 12px;font:inherit}
+li .btn{padding:7px 14px}.warn{color:#d97706}
+#cmp{width:min(94vw,720px);padding:16px}.stage{position:relative;margin:0 auto 12px;line-height:0}#cmp .stage img{display:block;width:100%;height:auto;max-height:65vh;object-fit:contain}
+#cmp .stage #after{position:absolute;inset:0;height:100%}#cmp input{width:100%}#cmp .row{display:flex;justify-content:space-between}
+.install{margin-top:12px}
 </style>
 </head>
 <body>
@@ -69,22 +76,24 @@ footer{background:var(--card)}.cols{display:grid;grid-template-columns:repeat(au
 </header>
 <main>
 <section data-page="home">
-  <div class="split"><div><h1>Small files. <span>Make room.</span></h1><p>Shrink images and files so they are easier to send and share, without uploading them anywhere.</p><a class="btn big" href="#compress">Start compressing</a> <a class="btn big ghost" href="#how">How it works</a></div>
+  <div class="split"><div><h1>Small files. <span>Make room.</span></h1><p>Shrink images and files so they are easier to send and share, without uploading them anywhere.</p><a class="btn big" href="#compress">Start compressing</a> <a class="btn big ghost" href="#how">How it works</a><div class="install" id="install" hidden><button class="btn ghost" id="installBtn" type="button">Install app</button><small id="iosHint" hidden>To install: tap Share, then Add to Home Screen.</small></div></div>
   <div class="card demo" aria-hidden="true"><small>Example</small><b>holiday-photo.jpg</b><div class="bar"><i style="width:100%"></i></div><small>Before</small><div class="bar"><i style="width:28%"></i></div><small>After</small></div></div>
-  <div class="grid"><div class="card"><h3>Private</h3><p>Your files stay on your device while they are compressed.</p></div><div class="card"><h3>Your choice</h3><p>Set image quality, format and size to suit the job.</p></div><div class="card"><h3>Many at once</h3><p>Add several files and download them together as a ZIP.</p></div></div>
+  <div class="grid"><div class="card"><h3>Private</h3><p>Your files stay on your device while they are compressed.</p></div><div class="card"><h3>Your choice</h3><p>Set a target size, or choose quality, format and dimensions.</p></div><div class="card"><h3>Many at once</h3><p>Add several files and download them together as a ZIP.</p></div></div>
 </section>
-<section data-page="compress" hidden><h2>Compress files</h2><div class="work"><div><label id="drop"><input type="file" id="file" multiple><span class="btn">Choose files</span><br>or drop them here<small>Images are re-compressed. Other files are zipped.</small></label>
+<section data-page="compress" hidden><h2>Compress files</h2><div class="work"><div><label id="drop"><input type="file" id="file" multiple><span class="btn">Choose files</span><br>or drop them here<small>Photos (including HEIC) and PDFs are compressed. Other files are zipped.</small></label>
   <p id="status" role="status"></p>
   <ul id="list"></ul>
   <button class="btn" id="all" hidden>Download all as ZIP</button></div><aside><section class="card opts" aria-label="Settings">
+    <label>Target size<select id="target"><option value="0">No limit</option><option value="100">Under 100 KB</option><option value="200">Under 200 KB</option><option value="500">Under 500 KB</option><option value="1024">Under 1 MB</option><option value="2048">Under 2 MB</option><option value="custom">Custom…</option></select></label>
+    <label id="customBox" hidden>Limit in KB<input id="custom" type="number" min="10" step="10" value="300" inputmode="numeric"></label>
     <label>Image quality<select id="quality"><option value="0.9">High</option><option value="0.75" selected>Balanced</option><option value="0.5">Smallest</option></select></label>
     <label>Image format<select id="format"><option value="auto">Automatic</option><option value="image/jpeg">JPG</option><option value="image/webp">WebP</option></select></label>
     <label>Longest side<select id="max"><option value="0">Original size</option><option value="2560">2560 px</option><option value="1920">1920 px</option><option value="1280">1280 px</option></select></label>
   </section>
   </aside></div></section>
 <section data-page="how" hidden><h2>How it works</h2><div class="grid"><div class="card"><h3>1. Add files</h3><p>Choose them or drop them on the Compress page.</p></div><div class="card"><h3>2. Adjust</h3><p>Pick the settings. Results update on their own.</p></div><div class="card"><h3>3. Download</h3><p>Save each file, or all of them as one ZIP.</p></div></div></section>
-<section data-page="faq" hidden><h2>Questions</h2><details class="card"><summary>Are my files uploaded?</summary><p>No. Compression runs in your browser.</p></details><details class="card"><summary>Which files shrink most?</summary><p>Large JPG, PNG and WebP photos, and plain text files. PDFs and videos are already compressed, so they change little.</p></details><details class="card"><summary>Do I need to sign in?</summary><p>No. Signing in with Google remembers your settings for your account on this device.</p></details></section>
-<section data-page="privacy" hidden><h2>Privacy</h2><div class="grid"><div class="card"><h3>Your files</h3><p>They are processed in your browser and are not uploaded.</p></div><div class="card"><h3>Sign-in</h3><p>Optional, and handled by Google Firebase, which receives your account details.</p></div><div class="card"><h3>On your device</h3><p>Theme and compression settings are saved in this browser.</p></div><div class="card"><h3>Outside services</h3><p>Fonts and code libraries load from Google and jsDelivr.</p></div></div></section>
+<section data-page="faq" hidden><h2>Questions</h2><details class="card"><summary>Are my files uploaded?</summary><p>No. Compression runs in your browser.</p></details><details class="card"><summary>Which files shrink most?</summary><p>Large photos, scanned PDFs and plain text files. Videos and Office files are already compressed, so they change little.</p></details><details class="card"><summary>What happens to PDFs?</summary><p>JPG pictures inside them are re-compressed and text stays selectable. Signed and password-protected PDFs are left unchanged.</p></details><details class="card"><summary>Does it work offline?</summary><p>Yes, after one visit while online. Signing in needs a connection.</p></details><details class="card"><summary>Do I need to sign in?</summary><p>No. Signing in with Google remembers your settings for your account on this device.</p></details></section>
+<section data-page="privacy" hidden><h2>Privacy</h2><div class="grid"><div class="card"><h3>Your files</h3><p>They are processed in your browser and are not uploaded.</p></div><div class="card"><h3>Sign-in</h3><p>Optional, and handled by Google Firebase, which receives your account details.</p></div><div class="card"><h3>On your device</h3><p>Theme and compression settings are saved in this browser.</p></div><div class="card"><h3>Outside services</h3><p>Fonts and sign-in code load from Google.</p></div></div></section>
 </main>
 <footer>
   <div class="cols">
@@ -95,15 +104,23 @@ footer{background:var(--card)}.cols{display:grid;grid-template-columns:repeat(au
   </div>
   <small>© 2026 Make</small>
 </footer>
+<dialog id="cmp" aria-label="Compare before and after">
+  <div class="stage"><img id="before" alt="Before"><img id="after" alt="After"></div>
+  <div class="row"><small>Before</small><small>After</small></div>
+  <input id="slide" type="range" min="0" max="100" value="50" aria-label="Slide to compare">
+  <button class="btn" id="close" type="button">Close</button>
+</dialog>
 <dialog id="gate" aria-labelledby="gt">
   <img src="/favicon.svg" alt="">
   <h2 id="gt">Welcome to MakeCompress</h2>
-  <p>Sign in to keep your settings with your account, or jump straight in.</p>
+  <p>Sign in and this browser will remember your settings for your account, or jump straight in.</p>
   <button class="btn" id="gin" disabled>Continue with Google</button>
   <button class="btn ghost" id="guest">Continue as guest</button>
   <small id="gerr" role="alert"></small>
 </dialog>
-<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+<script type="importmap">{"imports":{"wasm-feature-detect":"/vendor/wasm-feature-detect.js"}}</script>
+<script src="/vendor/fflate.js"></script>
+<script src="/vendor/pdf-lib.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
@@ -118,50 +135,233 @@ $('theme').onchange=()=>{store.set('make_theme',$('theme').value);theme()};
 
 // Settings are remembered per signed-in account, on this device
 const key=()=>'makecompress_settings'+(user?':'+user.uid:'');
-function load(){try{const s=JSON.parse(store.get(key()));if(s)for(const k of['quality','format','max'])$(k).value=s[k]}catch(e){}}
-for(const k of['quality','format','max'])$(k).onchange=()=>{store.set(key(),JSON.stringify({quality:$('quality').value,format:$('format').value,max:$('max').value}));compress()};
+function load(){try{const s=JSON.parse(store.get(key()));if(s)for(const k of KEYS)if(s[k]!=null)$(k).value=s[k]}catch(e){}$('customBox').hidden=$('target').value!=='custom'}
+const KEYS=['quality','format','max','target','custom'];
+for(const k of KEYS)$(k).onchange=()=>{store.set(key(),JSON.stringify(Object.fromEntries(KEYS.map(k=>[k,$(k).value]))));$('customBox').hidden=$('target').value!=='custom';compress()};
 load();
 
 const size=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+
+// Safari can't write WebP from a canvas, so load a WebAssembly encoder only when needed
+let webp;
+async function encode(cv,type,q){
+  const blob=await new Promise(r=>cv.toBlob(r,type,q));
+  if(blob&&blob.type===type)return blob;
+  if(type!=='image/webp')throw new Error('Cannot encode '+type);
+  webp=webp||import('/vendor/webp/encode.js').catch(e=>{webp=null;throw e});
+  const {default:enc}=await webp;
+  return new Blob([await enc(cv.getContext('2d').getImageData(0,0,cv.width,cv.height),{quality:q*100})],{type});
+}
+
+// Remove photo details (location, camera, comments) without re-compressing the picture
+const ascii=(u,i,n)=>String.fromCharCode(...u.subarray(i,i+n));
+function cleanJpeg(u){
+  if(u[0]!==255||u[1]!==216)return null;
+  const out=[u.subarray(0,2)];let i=2,turn=1;
+  while(i+1<u.length){
+    if(u[i]!==255)return null;
+    const m=u[i+1];
+    if(m===255){i++;continue}
+    if(m===217){out.push(u.subarray(i,i+2));break} // anything after the end is dropped
+    const len=u[i+2]<<8|u[i+3];let end=i+2+len;
+    if(len<2||end>u.length)return null;
+    if(m===225&&ascii(u,i+4,4)==='Exif')turn=orientation(u.subarray(i+10,end))||turn;
+    if(m===218){while(end+1<u.length&&!(u[end]===255&&u[end+1]!==0&&(u[end+1]<208||u[end+1]>215)&&u[end+1]!==255))end++;out.push(u.subarray(i,end))}
+    else if(!(m===254||(m>=225&&m<=239&&m!==238&&!(m===226&&ascii(u,i+4,11)==='ICC_PROFILE'))))out.push(u.subarray(i,end));
+    i=end;
+  }
+  // keep only the rotation, so portrait photos stay upright
+  if(turn>1)out.splice(1,0,new Uint8Array([255,225,0,34,69,120,105,102,0,0,77,77,0,42,0,0,0,8,0,1,1,18,0,3,0,0,0,1,0,turn,0,0,0,0,0,0]));
+  return out;
+}
+function orientation(t){
+  try{const v=new DataView(t.buffer,t.byteOffset,t.byteLength),le=v.getUint16(0)===0x4949,d=v.getUint32(4,le);
+    for(let k=0,n=v.getUint16(d,le);k<n;k++){const e=d+2+k*12;if(v.getUint16(e,le)===274){const o=v.getUint16(e+8,le);return o>=1&&o<=8?o:1}}}catch(e){}
+  return 1;
+}
+function cleanPng(u){
+  const out=[u.subarray(0,8)],v=new DataView(u.buffer);
+  for(let i=8;i+12<=u.length;){
+    const end=i+12+v.getUint32(i),type=ascii(u,i+4,4);
+    if(end>u.length)return null;
+    if(!/^(eXIf|tEXt|zTXt|iTXt|tIME)$/.test(type))out.push(u.subarray(i,end));
+    if(type==='IEND')break;
+    i=end;
+  }
+  return out;
+}
+function cleanWebp(u){
+  if(ascii(u,0,4)!=='RIFF'||ascii(u,8,4)!=='WEBP')return null;
+  const v=new DataView(u.buffer),out=[u.slice(0,12)];let total=4;
+  for(let i=12;i+8<=u.length;){
+    const n=v.getUint32(i+4,true),end=i+8+n+(n&1),type=ascii(u,i,4);
+    if(i+8+n>u.length)return null;
+    if(type!=='EXIF'&&type!=='XMP '){const c=u.slice(i,end);if(type==='VP8X')c[8]&=~12;out.push(c);total+=c.length}
+    i=end;
+  }
+  new DataView(out[0].buffer).setUint32(4,total,true);
+  return out;
+}
+async function clean(f){
+  const u=new Uint8Array(await f.arrayBuffer());
+  const parts=({'image/jpeg':cleanJpeg,'image/png':cleanPng,'image/webp':cleanWebp})[f.type](u);
+  return parts&&new File(parts,f.name,{type:f.type});
+}
 
 async function zipped(f){
   const data=new Uint8Array(await f.arrayBuffer());
   const out=fflate.zipSync({[f.name]:data},{level:9});
   return out.length<f.size?{name:f.name+'.zip',blob:new Blob([out])}:{name:f.name,blob:f,kept:true};
 }
-async function image(f){
-  const head=new TextDecoder('latin1').decode(await f.slice(0,4096).arrayBuffer());
-  if(/ANIM|acTL/.test(head))return zipped(f); // keep animations intact
-  const bmp=await createImageBitmap(f);
-  const max=+$('max').value,scale=max?Math.min(1,max/Math.max(bmp.width,bmp.height)):1;
-  const cv=document.createElement('canvas');cv.width=Math.round(bmp.width*scale)||1;cv.height=Math.round(bmp.height*scale)||1;
-  let type=$('format').value;if(type==='auto')type=f.type==='image/jpeg'?'image/jpeg':'image/webp';
+const isHeic=f=>/\.(heic|heif)$/i.test(f.name)||/^image\/hei[cf]/.test(f.type);
+const isPdf=f=>f.type==='application/pdf'||/\.pdf$/i.test(f.name);
+const limit=()=>{const v=$('target').value;return v==='0'?0:Math.max(10,+(v==='custom'?$('custom').value:v)||0)*1024};
+
+function canvas(w,h,src,white){
+  const cv=document.createElement('canvas');cv.width=Math.round(w)||1;cv.height=Math.round(h)||1;
   const x=cv.getContext('2d');
-  if(type==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)}
-  x.drawImage(bmp,0,0,cv.width,cv.height);bmp.close();
-  const blob=await new Promise(r=>cv.toBlob(r,type,+$('quality').value));
-  if(!blob||blob.type!==type||blob.size>=f.size)return{name:f.name,blob:f,kept:true};
-  return{name:f.name.replace(/\.[^.]+$/,'')+(type==='image/jpeg'?'.jpg':'.webp'),blob};
+  if(white){x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height)}
+  x.drawImage(src,0,0,cv.width,cv.height);
+  return cv;
 }
+// Safari reads HEIC itself; other browsers load a decoder the first time it is needed
+let heif;
+async function decode(f){
+  try{return await createImageBitmap(f)}catch(e){if(!isHeic(f))throw e}
+  heif=heif||import('/vendor/libheif.mjs').then(m=>m.default()).catch(e=>{heif=null;throw e});
+  const lib=await heif,[img]=new lib.HeifDecoder().decode(new Uint8Array(await f.arrayBuffer()));
+  if(!img)throw new Error('Not a HEIC picture');
+  const w=img.get_width(),h=img.get_height(),data=new ImageData(w,h);
+  await new Promise((ok,no)=>img.display(data,d=>d?ok():no(new Error('HEIC decode failed'))));
+  img.free();
+  return createImageBitmap(data);
+}
+async function image(f){
+  const heic=isHeic(f);
+  const head=new TextDecoder('latin1').decode(await f.slice(0,4096).arrayBuffer());
+  const safe=heic?null:await clean(f);
+  if(!heic&&/ANIM|acTL/.test(head))return zipped(safe||f); // keep animations intact
+  const bmp=await decode(f);
+  const max=+$('max').value,start=max?Math.min(1,max/Math.max(bmp.width,bmp.height)):1;
+  let type=$('format').value;if(type==='auto')type=f.type==='image/jpeg'||heic?'image/jpeg':'image/webp';
+  const jpg=type==='image/jpeg',q=+$('quality').value,cap=limit();
+  const draw=k=>canvas(bmp.width*k,bmp.height*k,bmp,jpg);
+  // A resize, a chosen format or a HEIC conversion is always honoured, even if the file gets bigger
+  const asked=heic||start<1||($('format').value!=='auto'&&type!==f.type);
+  const before=heic?await encode(canvas(bmp.width,bmp.height,bmp),'image/jpeg',.95):f;
+  let blob,scale=start;
+  if(cap&&!asked&&safe&&safe.size<=cap){bmp.close();return{name:f.name,blob:safe,kept:true,cleaned:true,before}}
+  let cv=draw(scale);blob=await encode(cv,type,q);
+  // Over the limit: lower the quality first, then the dimensions
+  for(let round=0;cap&&blob.size>cap&&round<12;round++){
+    let lo=.35,hi=q,small=await encode(cv,type,lo);
+    if(small.size<=cap){
+      for(let i=0;i<5;i++){const mid=(lo+hi)/2,b=await encode(cv,type,mid);if(b.size<=cap){small=b;lo=mid}else hi=mid}
+      blob=small;break;
+    }
+    blob=small;
+    if(Math.max(cv.width,cv.height)<=64)break;
+    scale*=Math.max(.3,Math.min(.9,Math.sqrt(cap/small.size)*.95));cv=draw(scale);
+  }
+  const width=cv.width,height=cv.height;bmp.close();
+  if(!cap&&!asked&&blob.size>=(safe||f).size)return{name:f.name,blob:safe||f,kept:true,cleaned:!!safe,before};
+  const ext=jpg?'.jpg':'.webp';
+  return{name:f.name.replace(/\.[^.]+$/,'')+ext,blob,before,dims:scale<1?width+' × '+height:''};
+}
+
+// PDFs: re-compress the JPG pictures inside; text and drawings are not touched
+async function shrinkPdf(bytes,q,max){
+  const {PDFDocument,PDFName,PDFRawStream,PDFDict}=PDFLib,N=n=>PDFName.of(n);
+  const doc=await PDFDocument.load(bytes,{updateMetadata:false}),ctx=doc.context;
+  for(const [ref,obj] of ctx.enumerateIndirectObjects()){
+    if(obj instanceof PDFDict&&obj.get(N('ByteRange')))throw new Error('signed');
+    if(!(obj instanceof PDFRawStream))continue;
+    const d=obj.dict;
+    if(d.get(N('Subtype'))!==N('Image')||!/^(\[\s*)?\/DCTDecode(\s*\])?$/.test(String(d.get(N('Filter')))))continue;
+    if(d.get(N('Decode'))||d.get(N('ImageMask'))||d.get(N('Mask')))continue;
+    const space=ctx.lookup(d.get(N('ColorSpace')));
+    let channels=space===N('DeviceRGB')?3:space===N('DeviceGray')?1:0;
+    if(space&&space.size&&ctx.lookup(space.get(0))===N('ICCBased'))channels=ctx.lookup(space.get(1)).dict.get(N('N')).asNumber();
+    if(channels!==1&&channels!==3)continue; // CMYK and others stay as they are
+    let bmp;
+    try{bmp=await createImageBitmap(new Blob([obj.contents],{type:'image/jpeg'}),{imageOrientation:'none'})}catch(e){continue}
+    const k=max?Math.min(1,max/Math.max(bmp.width,bmp.height)):1,cv=canvas(bmp.width*k,bmp.height*k,bmp,true);bmp.close();
+    const out=new Uint8Array(await (await encode(cv,'image/jpeg',q)).arrayBuffer());
+    if(out.length>=obj.contents.length)continue;
+    const nd=d.clone(ctx);
+    nd.set(N('Width'),ctx.obj(cv.width));nd.set(N('Height'),ctx.obj(cv.height));nd.set(N('BitsPerComponent'),ctx.obj(8));
+    nd.set(N('Filter'),N('DCTDecode'));nd.delete(N('DecodeParms'));
+    if(channels===1)nd.set(N('ColorSpace'),N('DeviceRGB'));
+    ctx.assign(ref,PDFRawStream.of(nd,out));
+  }
+  // drop author, title and other document details
+  if(ctx.trailerInfo.Info){ctx.delete(ctx.trailerInfo.Info);ctx.trailerInfo.Info=undefined}
+  const meta=doc.catalog.get(N('Metadata'));
+  if(meta){ctx.delete(meta);doc.catalog.delete(N('Metadata'))}
+  return new Blob([await doc.save({updateFieldAppearances:false})],{type:'application/pdf'});
+}
+async function pdf(f,id){
+  const bytes=new Uint8Array(await f.arrayBuffer()),cap=limit(),max=+$('max').value,q=+$('quality').value;
+  if(cap&&f.size<=cap)return{name:f.name,blob:f,kept:true,fits:true};
+  const steps=[[q,max]];
+  if(cap)for(const [a,b] of[[.6,2000],[.5,1600],[.4,1200],[.35,900],[.3,700]])steps.push([Math.min(a,q),max?Math.min(b,max):b]);
+  let best;
+  try{
+    for(const [a,b] of steps){
+      const out=await shrinkPdf(bytes,a,b);
+      if(id!==run)break;
+      if(!best||out.size<best.size)best=out;
+      if(!cap||best.size<=cap)break;
+    }
+  }catch(e){
+    const why=e.message==='signed'?'It is digitally signed, so it was left unchanged.':/encrypt/i.test(e.message)?'It is password protected, so it was left unchanged.':'This PDF couldn’t be rewritten, so it was left unchanged.';
+    return{name:f.name,blob:f,kept:true,why};
+  }
+  if(!best||best.size>=f.size)return{name:f.name,blob:f,kept:true};
+  return{name:f.name,blob:best,view:true};
+}
+
+const urls=[];
+const link=b=>{const u=URL.createObjectURL(b);urls.push(u);return u};
+function describe(f,r){
+  const to=`${size(f.size)} to ${size(r.blob.size)}`;
+  if(r.why)return`${size(f.size)}. ${r.why}`;
+  if(r.fits)return`${size(f.size)}. Already under your limit, so this is your original.`;
+  if(r.kept)return r.cleaned===false?`${size(f.size)}. Couldn’t shrink it or remove photo details, so this is your original file.`
+    :r.cleaned?`${to}. The picture is unchanged and photo details are removed.`
+    :`${size(f.size)}. Couldn’t shrink it, so this is your original.`;
+  const saved=Math.round((1-r.blob.size/f.size)*100);
+  return`${to}, ${r.blob.size<f.size?saved+'% smaller':'not smaller with these settings'}${r.dims?', resized to '+r.dims:''}`;
+}
+function compare(r){
+  $('before').src=link(r.before);$('after').src=link(r.blob);
+  $('slide').value=50;$('slide').oninput();$('cmp').showModal();
+}
+$('slide').oninput=()=>{const v=$('slide').value;$('after').style.clipPath=`inset(0 0 0 ${v}%)`;$('before').style.clipPath=`inset(0 ${100-v}% 0 0)`};
+$('close').onclick=()=>$('cmp').close();
+
 async function compress(){
   const id=++run;results=[];$('all').hidden=true;
-  $('list').querySelectorAll('a').forEach(a=>URL.revokeObjectURL(a.href));$('list').textContent='';
+  urls.splice(0).forEach(u=>URL.revokeObjectURL(u));$('list').textContent='';
   for(const [i,f] of files.entries()){
     $('status').textContent=`Compressing ${i+1} of ${files.length}…`;
     await new Promise(r=>setTimeout(r,20));
+    if(id!==run)return;
     const li=document.createElement('li');li.className='card';
     const info=document.createElement('div'),b=document.createElement('b'),s=document.createElement('small');info.append(b,s);li.append(info);
     try{
-      const r=/^image\/(jpeg|png|webp)$/.test(f.type)?await image(f):await zipped(f);
+      const r=/^image\/(jpeg|png|webp)$/.test(f.type)||isHeic(f)?await image(f):isPdf(f)?await pdf(f,id):await zipped(f);
       if(id!==run)return;
       results.push(r);
-      const saved=Math.max(0,Math.round((1-r.blob.size/f.size)*100))||0;
-      b.textContent=r.name;
-      s.textContent=r.kept?`${size(f.size)}. Couldn’t shrink it with these settings, so this is your original.`:`${size(f.size)} to ${size(r.blob.size)}, ${saved}% smaller`;
-      const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<i style="width:${100-saved}%"></i>`;info.append(bar);
-      const a=document.createElement('a');a.className='btn';a.textContent='Download';a.href=URL.createObjectURL(r.blob);a.download=r.name;li.append(a);
+      b.textContent=r.name;s.textContent=describe(f,r);
+      if(limit()&&r.blob.size>limit()){const w=document.createElement('small');w.className='warn';w.textContent=`Still over your ${size(limit())} limit.`;info.append(w)}
+      const bar=document.createElement('div');bar.className='bar';bar.innerHTML=`<i style="width:${Math.min(100,Math.round(r.blob.size/f.size*100))||0}%"></i>`;info.append(bar);
+      if(r.before){const c=document.createElement('button');c.className='btn ghost';c.textContent='Compare';c.onclick=()=>compare(r);li.append(c)}
+      if(r.view){const v=document.createElement('a');v.className='btn ghost';v.textContent='Preview';v.href=link(r.blob);v.target='_blank';li.append(v)}
+      const a=document.createElement('a');a.className='btn';a.textContent='Download';a.href=link(r.blob);a.download=r.name;li.append(a);
     }catch(e){
       if(id!==run)return;
+      console.warn(e);
       b.textContent=f.name;s.textContent='Couldn’t read this file. It may be damaged or too large for this device.';
     }
     $('list').append(li);
@@ -202,6 +402,15 @@ fetch('/__/firebase/init.json').then(r=>{if(!r.ok)throw new Error('No Firebase w
     if(changed){load();compress()}
   });
 }).catch(e=>{console.warn('Sign-in is off:',e.message);$('gerr').textContent='Sign-in isn’t available right now.';ask()});
+
+// Installable app
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+let prompted=null;
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompted=e;$('install').hidden=false});
+addEventListener('appinstalled',()=>$('install').hidden=true);
+if(!standalone&&/iphone|ipad|ipod/i.test(navigator.userAgent)){$('install').hidden=$('iosHint').hidden=false;$('installBtn').hidden=true}
+$('installBtn').onclick=async()=>{if(!prompted)return;prompted.prompt();await prompted.userChoice;prompted=null;$('install').hidden=true};
 </script>
 </body>
 </html>
